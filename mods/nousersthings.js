@@ -1329,7 +1329,7 @@ elements.blackhole_storage = {
                 if (!isEmpty(x,y, true) && (!pixel.charge && !pixel.chargeCD)) {
 					var otherPixel = pixelMap[x][y];
 					if (elements[otherPixel.element].movable == true){
-                        console.log(`I am a ${pixel.element} at x:${pixel.x} y:${pixel.y} trying to eat a ${otherPixel.element} at x:${x} y:${y}`)
+                        //console.log(`I am a ${pixel.element} at x:${pixel.x} y:${pixel.y} trying to eat a ${otherPixel.element} at x:${x} y:${y}`)
 						pixel.bhcontents.push(otherPixel);
 						deletePixel(otherPixel.x, otherPixel.y);
 					}
@@ -4174,9 +4174,9 @@ elements.iwifi_receiver = {
     },
     iUpdate: function(pixel, otherPixel){
         let returnCoords = []
-        console.log("attempt")
+        //console.log("attempt")
         if (!(otherPixel.element == "iwifi_transmitter" || (otherPixel.x == pixel.x && otherPixel.y == pixel.y))){console.log("fail");return []}
-        console.log("success")
+        //console.log("success")
         pixel.iCharge = 1
         pixel.lastUpdate = pixelTicks
         for (let i of adjacentCoords){
