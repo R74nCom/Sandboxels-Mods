@@ -251,7 +251,7 @@ elements.ruthenium = {
     color: ["#ffffff","#c9c9c9","#b1b1b1","#9e9e9e","#888888"],
     behavior: behaviors.STURDYPOWDER,
     category: "powders",
-    state: "liquid",
+    state: "solid",
     tempHigh: 2334,
     stateHigh: "molten_ruthenium",
     density: 12370,
@@ -1329,6 +1329,7 @@ elements.blackhole_storage = {
                 if (!isEmpty(x,y, true) && (!pixel.charge && !pixel.chargeCD)) {
 					var otherPixel = pixelMap[x][y];
 					if (elements[otherPixel.element].movable == true){
+                        //console.log(`I am a ${pixel.element} at x:${pixel.x} y:${pixel.y} trying to eat a ${otherPixel.element} at x:${x} y:${y}`)
 						pixel.bhcontents.push(otherPixel);
 						deletePixel(otherPixel.x, otherPixel.y);
 					}
@@ -2137,7 +2138,7 @@ elements.ray_emitter = {
     },
     tick: function(pixel){
         if (typeof pixel.rayElement != "undefined"){pixel.emit = pixel.rayElement; delete pixel.rayElement;}
-        if (typeof pixel.rayStoppedByWalls != "undefined"){pixel.mode = pixel.rayStoppedByWalls ? 1 : 3; delete pixel.rayStoppedByWalls}
+        if (typeof pixel.rayStoppedByWalls != "undefined"){pixel.mode = pixel.rayStoppedByWalls == true ? 1 : 3; delete pixel.rayStoppedByWalls}
         if (typeof pixel.emit == "undefined" || typeof pixel.mode == "undefined"){{changePixel(pixel, "flash"); logMessage("An emitter without valid properties was attempted to be placed."); return;}}
         let special = Object.keys(raySpecialFunctions).includes(pixel.emit)
         for (let i of squareCoords){
@@ -2160,27 +2161,24 @@ elements.ray_emitter = {
                             if (pixel.mode == 1){
                                 if (pixel.emit == "ray"){
                                     if (hitPixel.element == "ray"){
-                                        hitPixel.rColor = pixel.color
                                         hitPixel.life = 10
                                         hitPixel.color = pixel.color
                                     }
                                     else {break;}
-                                } else {break;}
+                                } else if (hitPixel.element != pixel.emit) {break;}
                             }
                             if (pixel.mode == 2 && !special){
                                 deletePixel(hitPixel.x, hitPixel.y)
                                 createPixel(pixel.emit, j[0], j[1])
                                 pixelMap[j[0]][[j[1]]].temp = pixel.temp
-                                if (["pointer", "flash", "explosion", "fire", "laser"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
-                                if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].color = pixel.color;pixelMap[j[0]][[j[1]]].rColor = pixel.color}
+                                if (["pointer", "flash", "explosion", "fire", "laser", "ray"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
                             }
                         } else {
                             if (special){continue}
                             if (isEmpty(j[0], j[1])){
                                 createPixel(pixel.emit, j[0], j[1])
                                 pixelMap[j[0]][[j[1]]].temp = pixel.temp
-                                if (["pointer", "flash", "explosion", "fire", "laser"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
-                                if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].color = pixel.color;pixelMap[j[0]][[j[1]]].rColor = pixel.color}
+                                if (["pointer", "flash", "explosion", "fire", "laser", "ray"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
                             } else {break;}
                         }
                     }
@@ -2192,6 +2190,7 @@ elements.ray_emitter = {
     updateOrder: 681392,
     iConduct: true,
     iUpdate: function(pixel, spreader){
+        pixel.lastUpdate = pixelTicks
         let special = Object.keys(raySpecialFunctions).includes(pixel.emit)
         let i = [spreader.x-pixel.x, spreader.y-pixel.y]
         let jcoords = lineCoords(pixel.x-i[0],pixel.y-i[1],pixel.x-(Math.max(width, height)*i[0]),pixel.y-(Math.max(width, height)*i[1]),1)
@@ -2204,26 +2203,23 @@ elements.ray_emitter = {
                 if (pixel.mode ==  1){
                     if (pixel.emit == "ray"){
                         if (hitPixel.element == "ray"){
-                            hitPixel.rColor = pixel.color
                             hitPixel.life = 10
                             hitPixel.color = pixel.color
-                        }
-                    } else {return []}
+                        } else {return []}
+                    } else if (hitPixel.element != pixel.emit) {return []}
                 }
                 if (pixel.mode == 2 && !special){
                     deletePixel(hitPixel.x, hitPixel.y)
                     createPixel(pixel.emit, j[0], j[1])
                     pixelMap[j[0]][[j[1]]].temp = pixel.temp
-                    if (["pointer", "flash", "explosion", "fire", "laser"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
-                    if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].color = pixel.color;pixelMap[j[0]][[j[1]]].rColor = pixel.color}
+                    if (["pointer", "flash", "explosion", "fire", "laser", "ray"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
                 }
             } else {
                 if (special){continue}
                 if (isEmpty(j[0], j[1])){
                     createPixel(pixel.emit, j[0], j[1])
                     pixelMap[j[0]][[j[1]]].temp = pixel.temp
-                    if (["pointer", "flash", "explosion", "fire", "laser"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
-                    if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].color = pixel.color;pixelMap[j[0]][[j[1]]].rColor = pixel.color}
+                    if (["pointer", "flash", "explosion", "fire", "laser", "ray"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
                 } else {return [];}
             }
         }
@@ -2240,6 +2236,7 @@ elements.indestructible_battery = {
 }
 elements.ray = {
     color: "#ffffff",
+    grain: 0,
     behavior: behaviors.WALL,
     movable: true,
     category: "special",
@@ -2252,22 +2249,27 @@ elements.ray = {
         maxLife: 10,
     },
     tick: function(pixel){
+        /*
         if (pixel.rColor){
             pixel.rgb = pixel.rColor.match(/\d+/g);
         } else {
             pixel.rgb = [255,255,255]
         }
+        */
         pixel.life -= 1
+        /*
         if (pixel.life < pixel.maxLife){
             pixel.color = "rgb("+pixel.rgb[0]+","+pixel.rgb[1]+","+pixel.rgb[2]+")"
             pixel.alpha = (pixel.life/pixel.maxLife)
         } else {pixel.color = "rgb("+pixel.rgb[0]+","+pixel.rgb[1]+","+pixel.rgb[2]+")"}
+        
         // lightmap.js integration
         if (enabledMods.includes("mods/lightmap.js")){
             let x = Math.floor(pixel.x / lightmapScale);
             let y = Math.floor(pixel.y / lightmapScale);
             lightmap[y][x] = { color: [parseInt(pixel.rgb[0])*((pixel.life/pixel.maxLife)), parseInt(pixel.rgb[1])*((pixel.life/pixel.maxLife)), parseInt(pixel.rgb[2])*((pixel.life/pixel.maxLife))]};
         }
+        */
         if (pixel.life <= 0){
             deletePixel(pixel.x, pixel.y)
         }
@@ -2276,8 +2278,10 @@ elements.ray = {
     tool: function(pixel){
         if (pixel.element == "ray"){
             pixel.life = 10
-            pixel.color = pixel.rColor
         }
+    },
+    renderer: function(pixel, ctx){
+        drawSquare(ctx, pixel.color, pixel.x, pixel.y, undefined, (pixel.life/(pixel.maxLife ? pixel.maxLife : 10)))
     }
 }
 elements.specific_ray_emitter = {
@@ -2299,7 +2303,6 @@ elements.specific_ray_emitter = {
         let ans3 = await _nousersthingsprompt("How far should the start of the beam be from the emitter?", 1)
         ans3 = parseFloat(ans3)
         let ans4 = await _nousersthingsprompt("What should the length of the beam be, in pixels?")
-        currentElementProp = {emit:ans1,mode:ans2}
         ans4 = parseInt(ans4)
         let ans5 = await _nousersthingslistprompt("Angle?", ["Default behavior", "Custom number"])
         if (ans5 == "Custom number"){
@@ -2331,7 +2334,7 @@ elements.specific_ray_emitter = {
         if (typeof pixel.rayElement != "undefined"){pixel.emit = pixel.rayElement; delete pixel.rayElement;}
         if (typeof pixel.rayStoppedByWalls != "undefined"){pixel.mode = pixel.rayStoppedByWalls ? 1 : 3; delete pixel.rayStoppedByWalls}
         if (typeof pixel.specificRayStart != "undefined"){pixel.rayStart = pixel.specificRayStart; delete pixel.specificRayStart}
-        if (typeof pixel.specificRayEnd != "undefined"){pixel.length = pixel.specificRayEnd; delete pixel.specificRayEnd}
+        if (typeof pixel.specificRayEnd != "undefined"){pixel.length = pixel.specificRayEnd + 1; delete pixel.specificRayEnd}
         if (typeof pixel.specificRayAngle != "undefined"){
             if (pixel.specificRayAngle == "nah"){pixel.angle = null; delete pixel.specificRayAngle}
             else {pixel.angle = pixel.specificRayAngle*(Math.PI/180); delete pixel.specificRayAngle}
@@ -2371,19 +2374,20 @@ elements.specific_ray_emitter = {
                                 if (pixel.emit == "ray"){
                                     if (hitPixel.element == "ray"){
                                         hitPixel.rColor = pixel.color
-                                        hitPixel.life = 10
+                                        hitPixel.life = (pixel.rayLife || 10)
+                                        hitPixel.maxLife = (pixel.rayLife || 10)
                                         hitPixel.color = pixel.color
                                         quota++
                                     }
                                     else {break;}
-                                } else {break;}
+                                } else if (hitPixel.element != pixel.emit) {break;}
                             }
                             if (pixel.mode == 2 && !special){
                                 deletePixel(hitPixel.x, hitPixel.y)
                                 createPixel(pixel.emit, j[0], j[1])
                                 pixelMap[j[0]][[j[1]]].temp = pixel.temp
-                                if (["pointer", "flash", "explosion", "fire", "laser"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
-                                if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].color = pixel.color;pixelMap[j[0]][[j[1]]].rColor = pixel.color}
+                                if (["pointer", "flash", "explosion", "fire", "laser", "ray"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
+                                if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].maxLife = (pixel.rayLife || 10); pixelMap[j[0]][[j[1]]].life = (pixel.rayLife || 10)}
                                 quota++
                             }
                             if (pixel.mode == 3){quota++}
@@ -2392,8 +2396,8 @@ elements.specific_ray_emitter = {
                             if (isEmpty(j[0], j[1])){
                                 createPixel(pixel.emit, j[0], j[1])
                                 pixelMap[j[0]][[j[1]]].temp = pixel.temp
-                                if (["pointer", "flash", "explosion", "fire", "laser"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
-                                if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].color = pixel.color;pixelMap[j[0]][[j[1]]].rColor = pixel.color}
+                                if (["pointer", "flash", "explosion", "fire", "laser", "ray"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
+                                if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].maxLife = (pixel.rayLife || 10); pixelMap[j[0]][[j[1]]].life = (pixel.rayLife || 10)}
                                 quota++
                             } else {break;}
                         }
@@ -2403,6 +2407,8 @@ elements.specific_ray_emitter = {
         }
     },
     iUpdate: function(pixel, spreader){
+        if (pixel.lastUpdate == pixelTicks){return []}
+        pixel.lastUpdate = pixelTicks
         let special = Object.keys(raySpecialFunctions).includes(pixel.emit)
         let i = [spreader.x-pixel.x, spreader.y-pixel.y]
         if (pixel.angle !== null){i = [Math.cos(pixel.angle+Math.PI), -Math.sin(pixel.angle+Math.PI)]}
@@ -2426,18 +2432,20 @@ elements.specific_ray_emitter = {
                     if (pixel.emit == "ray"){
                         if (hitPixel.element == "ray"){
                             hitPixel.rColor = pixel.color
-                            hitPixel.life = 10
+                            hitPixel.life = (pixel.rayLife || 10)
+                            hitPixel.maxLife = (pixel.rayLife || 10)
                             hitPixel.color = pixel.color
                             quota++
                         }
                         else {break;}
-                    } else {break;}
+                    } else if (hitPixel.element != pixel.emit) {break;}
                 }
                 if (pixel.mode == 2 && !special){
                     deletePixel(hitPixel.x, hitPixel.y)
                     createPixel(pixel.emit, j[0], j[1])
-                    if (["pointer", "flash", "explosion", "fire", "laser"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
-                    if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].color = pixel.color;pixelMap[j[0]][[j[1]]].rColor = pixel.color}
+                    pixelMap[j[0]][[j[1]]].temp = pixel.temp
+                    if (["pointer", "flash", "explosion", "fire", "laser", "ray"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
+                    if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].maxLife = (pixel.rayLife || 10); pixelMap[j[0]][[j[1]]].life = (pixel.rayLife || 10)}
                     quota++
                 }
                 if (pixel.mode == 3){quota++}
@@ -2445,8 +2453,9 @@ elements.specific_ray_emitter = {
                 if (special){continue}
                 if (isEmpty(j[0], j[1])){
                     createPixel(pixel.emit, j[0], j[1])
-                    if (["pointer", "flash", "explosion", "fire", "laser"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
-                    if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].color = pixel.color;pixelMap[j[0]][[j[1]]].rColor = pixel.color}
+                    pixelMap[j[0]][[j[1]]].temp = pixel.temp
+                    if (["pointer", "flash", "explosion", "fire", "laser", "ray"].includes(pixel.emit)){pixelMap[j[0]][[j[1]]].color = pixel.color}
+                    if (pixel.emit == "ray"){pixelMap[j[0]][[j[1]]].maxLife = (pixel.rayLife || 10); pixelMap[j[0]][[j[1]]].life = (pixel.rayLife || 10)}
                     quota++
                 } else {break;}
             }
@@ -2692,7 +2701,7 @@ elements.channel_pipe.desc = "Channel pipe. Only passes elements to pipes of the
 elements.ray_emitter.desc = "Emits a ray of the specified element in the opposite direction it was shocked from."
 elements.specific_ray_emitter.desc = "Emits a ray of the specified element in a specific direction and a specific length."
 elements.blackhole_storage.desc = "Stores elements inside of itself. Can be released by shocking it."
-let pullOrPush = 1
+//let pullOrPush = 1
 elements.anchor = {
     color: "#020c20",
     category: "machines",
@@ -2707,6 +2716,59 @@ elements.piston_ray_emitter = {
     behavior: behaviors.WALL,
     category: "machines",
     movable: false,
+    onSelect: async function(){
+        let ans1 = await _nousersthingslistprompt("Piston behavior?", ["Pull", "Push"])
+        ans1 = ans1 == "Pull" ? 1 : 2
+        currentElementProp = {mode:ans1} 
+    },
+    tick: function(pixel){
+        if (typeof pixel.pullOrPush != "undefined"){pixel.mode = pixel.pullOrPush; delete pixel.pullOrPush}
+        if (typeof pixel.mode == "undefined"){{changePixel(pixel, "flash"); logMessage("A piston without valid properties was attempted to be placed."); return;}}
+        if (pixel.cooldown < 1){
+            let dir = []
+            for (let i of adjacentCoords){
+                let x = pixel.x + i[0]
+                let y = pixel.y + i[1]
+                if (!isEmpty(x, y, true)){
+                    let otherPixel = pixelMap[x][y]
+                    if (otherPixel.charge){dir = [-i[0],-i[1]]; pixel.cooldown = 6; break}
+                }
+            }
+            if (dir.length){
+                const magnitude = Math.max(width, height)
+                const coords = pixel.mode == 2 ? lineCoords(pixel.x+magnitude*dir[0],pixel.y+magnitude*dir[1],pixel.x+dir[0],pixel.y+dir[1],1) : lineCoords(pixel.x+dir[0],pixel.y+dir[1],pixel.x+magnitude*dir[0],pixel.y+magnitude*dir[1],1)
+                let previousCoord = coords[0]
+                //console.log(coords)
+                for (coord of coords){
+                    //console.log(previousCoord)
+                    if (!isEmpty([coord[0]],[coord[1]], true)){
+                        let pushedPixel = pixelMap[coord[0]][coord[1]]
+                        tryMove(pushedPixel, previousCoord[0], previousCoord[1], null, true)
+                    } //else if (!isEmpty(coord[0],[coord[1]])){
+                    //    break;
+                    //}
+                    previousCoord = coord
+                }
+            }
+        } else {pixel.cooldown --}
+    },
+    iUpdate: function(pixel, sender){
+        if (pixel.cooldown >= 1){return []}
+        const dir = [pixel.x-sender.x, pixel.y-sender.y]
+        const magnitude = Math.max(width, height)
+        const coords = pixel.mode == 2 ? lineCoords(pixel.x+magnitude*dir[0],pixel.y+magnitude*dir[1],pixel.x+dir[0],pixel.y+dir[1],1) : lineCoords(pixel.x+dir[0],pixel.y+dir[1],pixel.x+magnitude*dir[0],pixel.y+magnitude*dir[1],1)
+        let previousCoord = coords[0]
+        for (coord of coords){
+            if (!isEmpty([coord[0]],[coord[1]], true)){
+                let pushedPixel = pixelMap[coord[0]][coord[1]]
+                tryMove(pushedPixel, previousCoord[0], previousCoord[1], null, true)
+            }// else if (!isEmpty(coord[0],[coord[1]])){
+            //    break;
+            //}
+            previousCoord = coord
+        }
+    },
+    /*
     onSelect: async function(){
         var ans1 = await _nousersthingsprompt("Would you like this piston to pull or push?", "pull")
         ans1 = ans1.toLowerCase()
@@ -2755,9 +2817,13 @@ elements.piston_ray_emitter = {
             }
         }} else {pixel.cooldown -= 1}
     },
+    */
     insulate: true,
+    iConduct: 1,
+    properties: {lastUpdate: 0, cooldown: 0},
     updateOrder: -628
 }
+/*
 let pistonStart = 0
 let pistonEnd = 0
 let pistonDistance = 1
@@ -2794,74 +2860,119 @@ function pistonEmit(pixel, i){
                         pCoord[1] = ly;
                     }
 }
+*/
+function pushRow(pixel, dir){
+    const magnitude = pixel.length
+    const coords = pixel.mode == 2 ? lineCoords(pixel.x+(pixel.offset+magnitude)*dir[0],pixel.y+(pixel.offset+magnitude)*dir[1],pixel.x+(dir[0]*pixel.offset),pixel.y+(dir[1]*pixel.offset),1) : lineCoords(pixel.x+(dir[0]*pixel.offset),pixel.y+(dir[1]*pixel.offset),pixel.x+(magnitude+pixel.offset)*dir[0],pixel.y+(magnitude+pixel.offset)*dir[1],1)
+    let previousCoord = coords[0]
+    //console.log(coords)
+    for (let coord of coords){
+        //console.log(previousCoord)
+        if (!isEmpty([coord[0]],[coord[1]], true)){
+            let pushedPixel = pixelMap[coord[0]][coord[1]]
+            tryMove(pushedPixel, previousCoord[0], previousCoord[1], null, true)
+        } //else if (!isEmpty(coord[0],[coord[1]])){
+        //    break;
+        //}
+        previousCoord = coord
+    }
+}
 elements.specific_piston_ray_emitter = {
     color: "#517597",
     behavior: behaviors.WALL,
     category: "machines",
     movable: false,
+    properties: {cooldown: 0, delayCounter: 0, lastUpdate: 0},
     onSelect: async function(){
-        var ans1 = await _nousersthingsprompt("Would you like this piston to pull or push?", "pull")
-        ans1 = ans1.toLowerCase();
-        if (ans1 == "pull"){pullOrPush = 1}
-        else if (ans1 == "push"){pullOrPush = 2}
-        var ans2 = parseInt(await _nousersthingsprompt("How offset should the start of the push/pulling be?", "0"))
-        pistonStart = ans2
-        var ans3 = parseInt(await _nousersthingsprompt("How offset should the end of the push/pulling be?", "20"))
-        pistonEnd = ans3
-        var ans4 = parseInt(await _nousersthingsprompt("How far should it push the pixels each charge?", "1"))
-        pistonDistance = ans4
-        var ans5 = parseInt(await _nousersthingsprompt("How many ticks should it wait to be charged again?", "6"))
-        pistonCooldown = ans5
-        var ans6 = parseInt(await _nousersthingsprompt("How many times should it repeat the push/pulling?", "1"))
-        pistonRepeat = ans6
-        if (pistonRepeat != 1){
-            var ans7 = parseInt(await _nousersthingsprompt("How many ticks should it wait between repeats?", "1"))
-            pistonRepeatCooldown = ans7
-        }
-        currentElementProp = {
-            pullOrPush : pullOrPush,
-            pistonStart : pistonStart,
-            pistonEnd : pistonEnd,
-            pistonDistance : pistonDistance,
-            pistonCooldown : pistonCooldown,
-            pistonRepeat : pistonRepeat,
-            pistonRepeatCooldown : pistonRepeatCooldown
+        let ans1 = await _nousersthingslistprompt("Piston behavior?", ["Pull", "Push"])
+        ans1 = ans1 == "Pull" ? 1 : 2
+        let ans2 = await _nousersthingsprompt("How far should the start of the beam be from the emitter?", 1)
+        ans2 = parseFloat(ans2)
+        let ans3 = await _nousersthingsprompt("What should the length of the beam be, in pixels?")
+        ans3 = parseInt(ans3)
+        let ans4 = await _nousersthingsprompt("How far should pixels be moved per activation?", 1)
+        ans4 = parseInt(ans4)
+        let ans5 = await _nousersthingsprompt("How many times should it repeat? Type 1 to not do any repeats.", 1)
+        ans5 = parseInt(ans5)
+        let ans7 = await _nousersthingsprompt("How many ticks should it wait to be charged again?", 6)
+        ans7 = parseInt(ans7)
+        currentElementProp = {mode: ans1, offset: ans2, length: ans3, dist: ans4, repeat:ans5, delay:ans7, delay2: 0}
+        if (ans5 > 1){
+            let ans6 = await _nousersthingsprompt("How many ticks should it wait between each repeat?", 1)
+            currentElementProp.delay2 = parseInt(ans6)
         }
     },
     tick: function(pixel){
-        if (typeof pistonStart == "undefined"){{changePixel(pixel, "flash"); logMessage("A piston without valid properties was attempted to be placed."); return;}}
-        if (!pixel.pistonRepeat){
-            pixel.pistonRepeat = pistonRepeat
-            pixel.pistonRepeatCooldown = pistonRepeatCooldown
-        }
-        if (!pixel.cooldown){pixel.cooldown = 0}
-        if (!pixel.rcooldown){pixel.rcooldown = 0}
-        if (!pixel.repeatAmounts){pixel.repeatAmounts = 0}
-        if (!pixel.fakei){pixel.fakei = 0}
-        if (pixel.cooldown < 1){
-        for (var i = 0; i < adjacentCoords.length; i++) {
-            var coord = squareCoords[i];
-            var x = pixel.x+coord[0];
-            var y = pixel.y+coord[1];
-            if (!isEmpty(x,y, true)){
-                if (pixelMap[x][y].charge && (pixelMap[x][y].element == "wire" || pixelMap[x][y].element == "insulated_wire")){
-                    pixel.repeatAmounts = pixel.pistonRepeat
-                    pixel.fakei = i
-                    for (let r = 0; r < pixel.pistonDistance; r++){
-                        pistonEmit(pixel, i);
+        if (typeof pixel.delayCounter == "undefined"){pixel.delayCounter = 0}
+        if (typeof pixel.mode == "undefined"){{changePixel(pixel, "flash"); logMessage("A piston without valid properties was attempted to be placed."); return;}}
+        pixel.delayCounter = Math.max(0, pixel.delayCounter-1)
+        if (!pixel.activated && pixel.delayCounter == 0){
+            for (let i of adjacentCoords){
+                let x = pixel.x+i[0]
+                let y = pixel.y+i[1]
+                if (!isEmpty(x, y, true)){
+                    let otherPixel = pixelMap[x][y]
+                    if (otherPixel.charge){
+                        pixel.dir = [-i[0], -i[1]]
+                        pixel.activated = true
+                        pixel.repeats = pixel.repeat
+                        break
                     }
-                    pixel.repeatAmounts--
                 }
             }
-        }} else {pixel.cooldown --}
-        if (pixel.rcooldown < 1 && pixel.repeatAmounts > 0){
-            for (let r = 0; r < pixel.pistonDistance; r++){
-                pistonEmit(pixel, pixel.fakei);
+        }
+        if (pixel.activated){
+            if (pixel.delayCounter == 0){
+                if (pixel.delay2 == 0){
+                    for (let i = 0; i < pixel.dist * pixel.repeat; i++){
+                        pushRow(pixel, pixel.dir)
+                    }
+                    pixel.repeats = 0
+                }
+                else{
+                    for (let i = 0; i < pixel.dist; i++){
+                        pushRow(pixel, pixel.dir)
+                    }
+                    pixel.delayCounter = pixel.delay2
+                    pixel.repeats -= 1
+                }
+                if (pixel.repeats == 0){
+                    pixel.activated = false
+                    pixel.delayCounter = pixel.delay
+                }
             }
-            pixel.repeatAmounts--
-        } else {pixel.rcooldown --}
+        }
+    },
+    iUpdate: function(pixel, sender){
+        if (pixel.activated || pixel.delayCounter){return []}
+        else {
+            pixel.dir = [pixel.x-sender.x, pixel.y-sender.y]
+            pixel.activated = true
+            pixel.repeats = pixel.repeat
+            if (pixel.delayCounter == 0){
+                if (pixel.delay2 == 0){
+                    for (let i = 0; i < pixel.dist * pixel.repeat; i++){
+                        pushRow(pixel, pixel.dir)
+                    }
+                    pixel.repeats = 0
+                }
+                else{
+                    for (let i = 0; i < pixel.dist; i++){
+                        pushRow(pixel, pixel.dir)
+                    }
+                    pixel.delayCounter = pixel.delay2
+                    pixel.repeats -= 1
+                }
+                if (pixel.repeats == 0){
+                    pixel.activated = false
+                    pixel.delayCounter = pixel.delay
+                }
+            }
+        }
+        return []
     },
     insulate: true,
+    iConduct: true,
     updateOrder: -629
 }
 if (!elements.molten_gallium.reactions){elements.gallium.reactions = {}}
@@ -4063,9 +4174,9 @@ elements.iwifi_receiver = {
     },
     iUpdate: function(pixel, otherPixel){
         let returnCoords = []
-        console.log("attempt")
+        //console.log("attempt")
         if (!(otherPixel.element == "iwifi_transmitter" || (otherPixel.x == pixel.x && otherPixel.y == pixel.y))){console.log("fail");return []}
-        console.log("success")
+        //console.log("success")
         pixel.iCharge = 1
         pixel.lastUpdate = pixelTicks
         for (let i of adjacentCoords){
