@@ -1,5 +1,5 @@
 /* The b's amazing general mod (bAGM)
-Ver. 1
+Ver. 1.01
 (EN) Notes: 
     - Comment language is inconsistent (sometimes English, sometimes Polish)
     - Math elements, due to overusing the renderer, are horribly optimized
@@ -53,7 +53,7 @@ songs = { // thank god the IDE allows me to collapse this thing
 renders = {
     sine: function(pixel) {
         let a = 0
-        for (let c = 1; c < width; c++) {
+        for (let c = 1; c < width*2; c++) {
             let b = func_prec * Math.sin(a / func_prec)
             drawSquare(ctx, pixel.color, a, b+pixel.y)
             a += 0.5
@@ -61,7 +61,7 @@ renders = {
     },
     cosine: function(pixel) {
         let a = 0
-        for (let c = 1; c < width; c++) {
+        for (let c = 1; c < width*2; c++) {
             let b = func_prec * Math.cos(a / func_prec)
             drawSquare(ctx, pixel.color, a, b+pixel.y)
             a += 0.5
@@ -69,7 +69,7 @@ renders = {
     },
     square_root: function(pixel) {
         let a = 0
-        for (let c = 1; c < width; c++) {
+        for (let c = 1; c < width*2; c++) {
             let b = -func_prec * Math.sqrt(a / func_prec)
             drawSquare(ctx, pixel.color, a, b+pixel.y)
             a += 0.5
@@ -77,7 +77,7 @@ renders = {
     },
     cube_root: function(pixel) {
         let a = 0
-        for (let c = 1; c < width; c++) {
+        for (let c = 1; c < width*2; c++) {
             let b = -func_prec*(Math.cbrt(a))
             drawSquare(ctx, pixel.color, a, b+pixel.y)
             a += 0.5
@@ -85,7 +85,7 @@ renders = {
     },
     x: function(pixel) {
         let a = 0
-        for (let c = 1; c < width; c++) {
+        for (let c = 1; c < width*2; c++) {
             drawSquare(ctx, pixel.color, a+pixel.x, height-a)
             a += 0.5
         }
