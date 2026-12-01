@@ -1,3 +1,7 @@
+// oats_mod.js
+// Creator: p3arlesc3ntang3l
+// Description: Adds oats, oat milk, oatmeal, roasted oats, and oat flour with full milk-substitute reactions.
+// Version: 1.0.0
 elements.oat_milk = {
     color: ["#f4efe6", "#eae2d3"],
     behavior: behaviors.LIQUID,
