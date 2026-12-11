@@ -1,5 +1,5 @@
 // Define a list of confirmed base metal element IDs
-const baseMetals = ["iron", "copper", "gold", "silver", "tin", "lead", "mercury","titanium","zinc","nickel","aluminum","tungsten","gallium"];
+const baseMetals = ["iron", "copper", "gold", "silver", "tin", "lead", "mercury","titanium","zinc","nickel","aluminium","tungsten","gallium"];
 
 elements.transmuter = {
     color: "#bf8040",
