@@ -1,15 +1,22 @@
-const baseMetals = ["iron", "copper", "gold", "silver", "tin", "lead", "mercury", "titanium", "zinc", "nickel", "aluminium", "tungsten", "gallium"];
-
-elements.transmuter = {
-    color: "#bf8040",
-    behavior: behaviors.POWDER,
-    category: "land",
-    state: "solid",
-    density: 2000,
-    hardness: 0.5,
-    breakInto: ["iron", "copper", "gold", "silver", "tin", "lead", "mercury", "titanium", "zinc", "nickel", "aluminium", "tungsten", "gallium"],
-    tick: function(pixel) {
-        const target = baseMetals[Math.floor(Math.random() * baseMetals.length)];
-        changePixel(pixel, target);
-    }
-};
+"transmuter": {
+	color: ["#ffcc99","#cc9966","#996633","#663300"],
+	behavior: [
+		"M2|CH:silver,gold,iron,nickel,aluminum,tungsten,copper,zinc,gallium,tin,lead%10|M2",
+	],
+	behaviorOn: [
+		"M2|CH:silver,gold,iron,nickel,aluminum,tungsten,copper,zinc,gallium,tin,lead%10|M2",
+	],
+	reactions: {
+		"steel": { elem1:null, elem2:"rust", chance:0.02 }
+	},
+	category: "land",
+	temp: 30,
+	tempHigh: 1000,
+	stateHigh: "steel",
+	tempLow: -10,
+	stateLow: "steel",
+	conduct: 0.05,
+	state: "solid",
+	density: 955,
+	stain: -0.1
+},
