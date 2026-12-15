@@ -95,13 +95,21 @@
   // Room data (roles, bans, registry), replicated to every member
   // ============================================================
   const defaultRD = () => ({ owner: null, admins: [], bans: [], banNames: {}, muted: [], requireAccount: false, registry: {} });
+  // The "public" room has no owner, no admins, no bans and no mutes. Nobody holds power there.
+  const isPublic = () => currentRoom === "public";
+  function stripAdmin(d) {
+    d.owner = null; d.admins = []; d.bans = []; d.banNames = {}; d.muted = []; d.requireAccount = false;
+    return d;
+  }
   function loadRD(room) {
-    try { return Object.assign(defaultRD(), JSON.parse(store.get("room_" + room, "null")) || {}); } catch (e) { return defaultRD(); }
+    let d;
+    try { d = Object.assign(defaultRD(), JSON.parse(store.get("room_" + room, "null")) || {}); } catch (e) { d = defaultRD(); }
+    return room === "public" ? stripAdmin(d) : d;
   }
   const saveRD = () => store.set("room_" + currentRoom, JSON.stringify(rd));
-  const rankOf = (id) => (rd && id === rd.owner ? 3 : rd && rd.admins.includes(id) ? 2 : 1);
+  const rankOf = (id) => (isPublic() ? 1 : rd && id === rd.owner ? 3 : rd && rd.admins.includes(id) ? 2 : 1);
   const roleName = (r) => (r >= 3 ? "owner" : r === 2 ? "admin" : "user");
-  const myRank = () => (role === "host" ? Math.max(rankOf(me.id), 2) : RANK[me.role] || 1);
+  const myRank = () => (isPublic() ? 1 : role === "host" ? Math.max(rankOf(me.id), 2) : RANK[me.role] || 1);
 
   // ============================================================
   // UI (blocky pixel look; tweak the CSS below to taste)
@@ -576,7 +584,7 @@
     if (account && nameOk) {
       me.id = account.uid; me.name = account.name;
       rd.registry[account.uid] = account.name;
-      if (!rd.owner) rd.owner = account.uid;
+      if (!rd.owner && !isPublic()) rd.owner = account.uid;
     } else {
       me.id = "host-" + Math.random().toString(36).slice(2, 8);
       me.name = "~" + (account ? account.name : cleanName(store.get("gname", "")) || "Host");
@@ -585,6 +593,7 @@
     role = "host"; busy = false;
     setState("online", "Hosting \u201C" + currentRoom + "\u201D as " + me.name);
     addChat("", "You are hosting room " + currentRoom + ". Type /help for commands.", "sys");
+    if (isPublic()) addChat("", "The public room has no admins. Use a private room name for moderation.", "sys");
     updatePlayers(hostPlayers());
     timers.push(setInterval(hostDelta, SYNC_MS));
     timers.push(setInterval(() => hostKeyframe(), KEYFRAME_MS));
@@ -716,11 +725,13 @@
     const cmd = (parts.shift() || "").toLowerCase();
     const arg = parts.join(" ");
     const say = (m) => reply(actor, m);
+    if (isPublic() && cmd !== "help") return say("The public room has no admins, so moderation commands are disabled.");
     const needAdmin = () => (actor.rank >= 2 ? true : (say("You need to be an admin."), false));
     const needOwner = () => (actor.rank >= 3 ? true : (say("Only the room owner can do that."), false));
 
     switch (cmd) {
       case "help":
+        if (isPublic()) { say("/help  (the public room has no admins or moderation commands)"); break; }
         say("/help" + (actor.rank >= 2 ? " /kick /ban /unban /mute /unmute /clear" : "") +
           (actor.rank >= 3 ? " /promote /demote /accounts on|off" : "") + "  (use player names)");
         break;
@@ -834,6 +845,7 @@
       case "welcome":
         me.id = msg.id; me.name = msg.name; me.role = msg.role;
         setState("online", "In room \u201C" + currentRoom + "\u201D as " + me.name);
+        if (isPublic()) addChat("", "The public room has no admins. Use a private room name for moderation.", "sys");
         break;
       case "rejected": case "kicked":
         wantOnline = false; cleanup(); setState("offline", msg.reason || "Disconnected");
@@ -857,6 +869,7 @@
         const local = loadRD(currentRoom);
         if (!local.owner || !msg.data || msg.data.owner === local.owner) {
           rd = Object.assign(defaultRD(), msg.data);
+          if (isPublic()) stripAdmin(rd);
           store.set("room_" + currentRoom, JSON.stringify(rd));
         }
         break;
