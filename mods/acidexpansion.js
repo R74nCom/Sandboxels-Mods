@@ -182,14 +182,16 @@ elements.sulfuric_acid = {
     "copper": {
       elem1: "copper_sulfate",
       elem2: "sulfur_dioxide",
-      elem3: "water",
+      func: function(pixel1) {
+        changePixel(pixel1, "water");
+      },
       chance: 0.2
     },
     "water": {
       elem1: "explosion",
       chance: 0.2
     },
-    "sodium_hydroxide_anhydrous": {
+    "sodium_hydroxide_aqueous": {
       elem1: "sodium_sulfate",
       elem2: "water",
       chance: 0.2
@@ -356,13 +358,13 @@ elements.sodium_sulfate = {
   state: "solid",
   reactions: {
     "water": {
-      elem1: "sodium_sulfate_anhydrous",
+      elem1: "sodium_sulfate_aqueous",
       chance: 0.1
     }
   }
 };
 
-elements.sodium_sulfate_anhydrous = {
+elements.sodium_sulfate_aqueous = {
   color: "#111166",
   behavior: behaviors.LIQUID,
   category: "liquids",
