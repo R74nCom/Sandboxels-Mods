@@ -53,7 +53,7 @@ elements.hydrochloric_acid = {
       },
       chance: 0.15
     },
-    "sodium_hydroxide_anhydrous": {
+    "sodium_hydroxide_aqueous": {
       elem1: "salt_water",
       elem2: "water",
       func: function(pixel1) {
@@ -392,13 +392,13 @@ elements.sodium_hydroxide = {
   density: 2130,
   reactions: {
     "water": {
-      elem1: "sodium_hydroxide_anhydrous",
+      elem1: "sodium_hydroxide_aqueous",
       chance: 0.1
     }
   }
 };
 
-elements.sodium_hydroxide_anhydrous = {
+elements.sodium_hydroxide_aqueous = {
   color: "#0000ff",
   behavior: behaviors.LIQUID,
   category: "liquids",
@@ -580,4 +580,4 @@ elements.water.reactions.carbon_dioxide = {
 elements.salt_water.reactions.calcium_chloride = {
   elem1: "ae_ocean_water",
   chance: 0.15
-}
+      }
