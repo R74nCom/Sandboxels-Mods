@@ -45,6 +45,22 @@ elements.hydrochloric_acid = {
       elem2: "rotten_meat",
       chance: 0.02
     },
+    "sodium_hydroxide": {
+      elem1: "salt_water",
+      elem2: "water",
+      func: function(pixel1) {
+        changePixel(pixel1, "fire");
+      },
+      chance: 0.15
+    },
+    "sodium_hydroxide_aqueous": {
+      elem1: "salt_water",
+      elem2: "water",
+      func: function(pixel1) {
+        changePixel(pixel1, "explosion");
+      },
+      chance: 0.15
+    },
   },
 };
 
@@ -166,15 +182,22 @@ elements.sulfuric_acid = {
     "copper": {
       elem1: "copper_sulfate",
       elem2: "sulfur_dioxide",
-      elem3: "water",
+      func: function(pixel1) {
+        changePixel(pixel1, "water");
+      },
       chance: 0.2
     },
     "water": {
       elem1: "explosion",
       chance: 0.2
     },
+    "sodium_hydroxide_aqueous": {
+      elem1: "sodium_sulfate",
+      elem2: "water",
+      chance: 0.2
+    }
   }
-}
+};
 
 elements.sulfurous_acid = {
   color: "#f0f8ff",
@@ -328,6 +351,28 @@ elements.copper_sulfate_water = {
   state: "liquid",
 };
 
+elements.sodium_sulfate = {
+  color: "#ffffe4",
+  behavior: behaviors.POWDER,
+  category: "powders",
+  state: "solid",
+  reactions: {
+    "water": {
+      elem1: "sodium_sulfate_aqueous",
+      chance: 0.1
+    }
+  }
+};
+
+elements.sodium_sulfate_aqueous = {
+  color: "#111166",
+  behavior: behaviors.LIQUID,
+  category: "liquids",
+  state: "liquid",
+  density: 2664,
+  viscosity: 1,
+};
+
 elements.sulfuryl_chloride = {
   color: "#ffffe0",
   behavior: behaviors.LIQUID,
@@ -347,13 +392,13 @@ elements.sodium_hydroxide = {
   density: 2130,
   reactions: {
     "water": {
-      elem1: "NaOH_water",
+      elem1: "sodium_hydroxide_aqueous",
       chance: 0.1
     }
   }
 };
 
-elements.NaOH_water = {
+elements.sodium_hydroxide_aqueous = {
   color: "#0000ff",
   behavior: behaviors.LIQUID,
   category: "liquids",
@@ -535,4 +580,4 @@ elements.water.reactions.carbon_dioxide = {
 elements.salt_water.reactions.calcium_chloride = {
   elem1: "ae_ocean_water",
   chance: 0.15
-}
+      }
