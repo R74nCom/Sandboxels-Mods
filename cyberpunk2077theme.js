@@ -1,6 +1,4 @@
-// == Sandboxels Mod: Cyberpunk 2077 Menu Theme (slim copy: no notes, same code) ==
- // Version: 2.5.3
-// Pick this in Sandboxels Settings -> Theme. Menu-only: no new elements, no gameplay changes.
+
 
  (function () {
    "use strict";
